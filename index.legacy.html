@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday Bharat(BABY)</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      transition: opacity 1.2s ease;
+    }
+
+    #stage-eye {
+      opacity: 1;
+      z-index: 2;
+      pointer-events: auto;
+    }
+
+    #stage-birthday {
+      opacity: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Overlay button to enter Stage 2 smoothly (and unlock audio) */
+    #next-overlay {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: opacity 0.8s ease;
+    }
+
+    #enter-btn {
+      padding: 12px 28px;
+      font-size: 1rem;
+      letter-spacing: 0.06em;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+
+    #enter-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: scale(1.04);
+    }
+
+    #countdown-hint {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.6);
+      letter-spacing: 0.04em;
+    }
+
+    .hidden {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Stage 1: Animated ASCII Eye -->
+  <iframe
+    id="stage-eye"
+    class="stage"
+    src="./Animated Ascii Eye/index.html"
+    title="Animated ASCII Eye"
+  ></iframe>
+
+  <!-- Stage 2: Birthday Animation (loaded on transition so it starts from 0s) -->
+  <iframe
+    id="stage-birthday"
+    class="stage"
+    data-src="./Birthday Animation/index.html"
+    title="Happy Birthday Bharat(BABY)"
+    allow="autoplay"
+  ></iframe>
+
+  <!-- Transition Control -->
+  <div id="next-overlay">
+    <button id="enter-btn">Open Birthday Surprise, Bharat(BABY) ✨</button>
+    <span id="countdown-hint">Continuing automatically in <span id="timer">10</span>s</span>
+  </div>
+
+  <script>
+    const AUTO_TRANSITION_SECONDS = 15; // Set to 0 to disable auto-transition and require a click
+
+    const eyeFrame = document.getElementById("stage-eye");
+    const birthdayFrame = document.getElementById("stage-birthday");
+    const overlay = document.getElementById("next-overlay");
+    const enterBtn = document.getElementById("enter-btn");
+    const timerSpan = document.getElementById("timer");
+    const hintText = document.getElementById("countdown-hint");
+
+    let transitioned = false;
+    let countdownInterval = null;
+
+    function goToBirthdayStage() {
+      if (transitioned) return;
+      transitioned = true;
+      if (countdownInterval) clearInterval(countdownInterval);
+
+      // Load Stage 2 right now so its animation and audio start fresh
+      birthdayFrame.src = birthdayFrame.dataset.src;
+
+      // Fade out Stage 1 and button
+      overlay.classList.add("hidden");
+      eyeFrame.style.opacity = "0";
+      eyeFrame.style.pointerEvents = "none";
+
+      // Reveal Stage 2 once loaded (with a fallback timeout)
+      const revealStage2 = () => {
+        birthdayFrame.style.zIndex = "3";
+        birthdayFrame.style.opacity = "1";
+        birthdayFrame.style.pointerEvents = "auto";
+
+        // Stop Stage 1 after fade-out to save CPU
+        setTimeout(() => {
+          eyeFrame.src = "about:blank";
+        }, 1300);
+      };
+
+      birthdayFrame.addEventListener("load", revealStage2, { once: true });
+    }
+
+    enterBtn.addEventListener("click", goToBirthdayStage);
+
+    if (AUTO_TRANSITION_SECONDS > 0) {
+      let remaining = AUTO_TRANSITION_SECONDS;
+      timerSpan.textContent = remaining;
+
+      countdownInterval = setInterval(() => {
+        remaining -= 1;
+        timerSpan.textContent = Math.max(remaining, 0);
+        if (remaining <= 0) {
+          goToBirthdayStage();
+        }
+      }, 1000);
+    } else {
+      hintText.style.display = "none";
+    }
+  </script>
+
+</body>
+</html>
